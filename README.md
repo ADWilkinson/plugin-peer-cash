@@ -75,42 +75,13 @@ Set `PEER_CASH_REFERRAL_CODE` to the six character referral code shown in your P
 
 ## Development
 
-```bash
-bun install
-bun run typecheck
-bun run lint:check
-bun run test
-bun run build
-```
-
-Tests mock the cash client surface and never touch the network. The e2e lane runs the plugin's TestSuite against a real in-memory `AgentRuntime`. For live verification against `staging`, follow the maker-side checklist in the [SDK agent manual](https://github.com/zkp2p/peer-cash/blob/main/AGENTS.md).
+Install with `bun install`. Run `bun run test` for the offline SDK and in-memory runtime suites. The [check workflow](https://github.com/ADWilkinson/plugin-peer-cash/blob/main/.github/workflows/check.yml) lists the full gate. Live staging verification follows the [SDK maker checklist](https://github.com/zkp2p/peer-cash/blob/main/AGENTS.md).
 
 ## Release
 
-A merge to `main` is not a publication. The npm package is the distribution surface.
+Publish through the [release workflow](https://github.com/ADWilkinson/plugin-peer-cash/blob/main/.github/workflows/release.yml). Configure npm Trusted Publishing for `@davyjones0x/plugin-peer-cash`, repository `ADWilkinson/plugin-peer-cash`, workflow `release.yml`, or supply the repository secret `NPM_TOKEN` with package publish rights.
 
-A publish needs a registry credential, and this repository has none yet. Configure
-one of these first, once:
-
-- **npm Trusted Publishing (preferred).** On npmjs.com, add a trusted publisher to
-  `@davyjones0x/plugin-peer-cash` for repository `ADWilkinson/plugin-peer-cash` and
-  workflow `release.yml`. No stored secret. The workflow provisions npm `11.19.0`,
-  because trusted publishing needs npm >= 11.5.1 on Node >= 22.14.0.
-- **`NPM_TOKEN` secret.** A granular automation token with publish rights on the
-  package, stored as a repository secret.
-
-Then, per release:
-
-1. Bump `package.json` `version` in its own PR and merge once `check` is green.
-2. Tag the merge commit (`git tag v0.1.2 && git push origin v0.1.2`).
-3. The `release` workflow checks the credential, refuses a tag/`package.json`
-   mismatch or an already-published version, runs the same gate as `check`, then
-   publishes with npm provenance.
-
-The credential and tag checks run before the gate on purpose: a pushed tag is
-immutable, so a release that cannot succeed must fail in seconds rather than after
-a full build. `workflow_dispatch` defaults to a dry run, which needs no credential
-and never publishes.
+Merge a reviewed version bump after `check` passes. Push an immutable `v<version>` tag at its merge commit to publish with provenance. A merge alone does not publish. Manual dispatch defaults to a credential-free dry run.
 
 ## Links
 
